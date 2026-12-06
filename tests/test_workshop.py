@@ -23,6 +23,7 @@ from bookmend.workshop.desktop import BenchWindow
 from bookmend.workshop.gauges import GaugePane
 from bookmend.workshop.packing import StockPane
 from bookmend.workshop.photos import PhotoPane
+from bookmend.workshop.rework import ReworkPane
 
 
 class WorkshopTests(unittest.TestCase):
@@ -113,6 +114,24 @@ class WorkshopTests(unittest.TestCase):
         self.assertTrue(final.handed)
         with self.assertRaises(ValueError):
             table.revise(base, amend_card(base, {}, Signoff("source", True, "", "K.")))
+
+    def test_rework_pane_tracks_the_chosen_guard(self):
+        root = tk.Tk()
+        self.addCleanup(root.destroy)
+        with patch.dict("os.environ", {"BOOKMEND_INVENTORY": str(self.path / "rework-inventory.json")}):
+            body = BenchWindow(root)
+        pane = ReworkPane(body, body.fit, self.cover)
+        self.addCleanup(pane.destroy)
+        self.assertEqual(pane.target.get(), "G06")
+        self.assertTrue(pane.export.instate(["disabled"]))
+        self.assertIn("Masked surface does not count as wetted", pane.notice.get())
+        pane.target.set("G19")
+        pane.evaluate()
+        self.assertFalse(pane.export.instate(["disabled"]))
+        self.assertIn("Wet only 67–103 mm", pane.notice.get())
+        contacts = [tuple(str(value) for value in pane.contacts.item(row, "values"))
+                    for row in pane.contacts.get_children()]
+        self.assertIn(("67", "74", "G06", "Retained · stays bonded"), contacts)
 
     def test_native_stock_gauge_and_photo_dialogs(self):
         root = tk.Tk()

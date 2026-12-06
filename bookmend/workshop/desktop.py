@@ -22,6 +22,7 @@ from bookmend.workshop.inventory import InventoryPane
 from bookmend.workshop.packing import StockPane, TrayPane
 from bookmend.workshop.photos import PhotoPane
 from bookmend.workshop.returning import ReturnPane
+from bookmend.workshop.rework import ReworkPane
 
 
 INK = "#18332f"
@@ -153,6 +154,7 @@ class BenchWindow(ttk.Frame):
             ("Stock plan", lambda: StockPane(self, self.fit)),
             ("Tray check", lambda: TrayPane(self, self.fit)),
             ("Fit inspection", lambda: InspectionPane(self, self.fit, self.case_notes)),
+            ("Rework check", lambda: ReworkPane(self, self.fit, self.case_notes)),
         )
         for caption, action in buttons:
             ttk.Button(frame, text=caption, command=action).pack(side="left", padx=(0, 5))
